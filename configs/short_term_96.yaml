@@ -1,0 +1,7 @@
+# Independent 96-step (48-hour) operational forecast configuration.
+data:
+  root: output
+  target: operational_demand_sent_out_mw
+short_term:
+  horizons: [96]
+  forecast_origin_utc: null

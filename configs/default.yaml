@@ -1,0 +1,56 @@
+data:
+  root: output
+  expected_interval_minutes: 30
+  timezone: UTC
+  target: operational_demand_sent_out_mw
+  allow_missing_tables: false
+  expected_zone_count: 6
+  expected_customer_segments: [RESIDENTIAL, COMMERCIAL, OTHER, INDUSTRIAL]
+  expected_history_start_utc: '2021-01-01T00:00:00Z'
+  expected_history_end_utc_exclusive: '2026-01-01T00:00:00Z'
+  expected_history_intervals: 87648
+short_term:
+  horizons: [48, 96]
+  forecast_origin_utc: null
+  training_start_utc: null
+  validation_start_utc: null
+  final_holdout_start_utc: null
+  sample_stride: 24
+  max_train_samples: 5000
+  validation_strategy: expanding_window
+  validation_folds: 4
+  final_holdout_fraction: 0.20
+  minimum_history_steps: 672
+  feature_set: calendar_plus_load_history_v1
+  model_candidates: [ridge_direct_multioutput, random_forest_direct_multioutput]
+  ridge_alpha: 10.0
+  random_seed: 20261219
+  random_forest_estimators: 120
+  random_forest_min_samples_leaf: 3
+long_term:
+  forecast_years: [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042, 2043, 2044, 2045]
+  scenarios: [LOW, CENTRAL, HIGH]
+  reference_day_shifts: [-3, -2, -1, 0, 1, 2, 3]
+  residual_bootstrap_method: moving_block_bootstrap
+  residual_block_length_intervals: 336
+  residual_traces_per_weather_year: 25
+  minimum_simulations_per_scenario_year: 25
+  financial_year_start_month: null
+  calendar_basis: dataset_calendar_year
+  season_definition: generic_climate_calendar
+  summer_months: [11, 12, 1, 2, 3]
+  winter_months: [6, 7, 8]
+  a7_high_days_n: 7
+  a7_low_intervals_p: 120
+  reconciliation_tolerance_mw: 0.001
+  reconciliation_tolerance_mwh: 0.01
+  optimizer_lower_multiplier: 0.05
+  optimizer_upper_multiplier: 5.0
+  optimizer_max_iterations: 500
+  optimizer_objective: minimise_squared_log_distance_from_unity
+  electrification_residential_allocation: historical_residential_shape_proxy
+calendar:
+  fixed_holidays_mm_dd: []
+outputs:
+  root: reports
+  artifacts: artifacts

@@ -1,0 +1,12 @@
+# Combined default configuration for the reproducible full run.
+# Override individual settings in this file or use a task-specific YAML.
+data:
+  root: output
+  timezone: UTC
+  target: operational_demand_sent_out_mw
+short_term:
+  horizons: [48, 96]
+  random_seed: 20261219
+long_term:
+  scenarios: [LOW, CENTRAL, HIGH]
+  forecast_years: [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042, 2043, 2044, 2045]
