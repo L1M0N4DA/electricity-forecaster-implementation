@@ -1,10 +1,27 @@
 import numpy as np
 import pandas as pd
 import pytest
+from sklearn.linear_model import Ridge
 
+from electricity_forecasting.cli import _feature_importance
 from electricity_forecasting.config import load_config
 from electricity_forecasting.evaluation import rolling_origin_backtest
 from electricity_forecasting.short_term import forecast_short_term, train_short_term
+
+
+def test_feature_importance_handles_multioutput_coefficients():
+    features = np.array([[0, 0], [1, 0], [0, 1], [1, 1], [2, 1]], dtype=float)
+    targets = np.column_stack([
+        2 * features[:, 0] + features[:, 1],
+        -4 * features[:, 0] + 2 * features[:, 1],
+    ])
+    model = Ridge(alpha=0.01).fit(features, targets)
+
+    importance = _feature_importance(model, ["first", "second"])
+
+    expected = np.mean(np.abs(model.coef_), axis=0)
+    observed = importance.set_index("feature").importance
+    np.testing.assert_allclose(observed.loc[["first", "second"]], expected)
 
 
 @pytest.mark.parametrize("horizon", [48, 96])

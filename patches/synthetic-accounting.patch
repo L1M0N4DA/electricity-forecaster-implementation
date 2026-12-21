@@ -1,0 +1,53 @@
+diff --git a/synthetic_grid/demand.py b/synthetic_grid/demand.py
+--- a/synthetic_grid/demand.py
++++ b/synthetic_grid/demand.py
+@@ -432,11 +432,17 @@ generate_mass_market_demand
+     dispatch["grid_to_load_pre_outage_mwh"][:, :, 3] = industrial
+     dispatch["grid_delivered_to_load_mwh"][:, :, 3] = industrial - industrial_unserved
+     dispatch["unserved_energy_mwh"][:, :, 3] = industrial_unserved
+-
++
++    base_end_use = np.concatenate(
++        [base, np.zeros((n, zone_n, 1), dtype=np.float32)],
++        axis=2,
++    )
++    base_end_use[:, :, 3] = industrial
++
+     return {
+         "zones": zones, "segments": segments,
+         "calendar": calendar_frame(utc, local, holidays),
+         "structural_shock_factor": np.concatenate([structural_shock_factor[:, :, :3],
+                                                     np.ones((n, zone_n, 1), dtype=np.float32)], axis=2),
+-        "underlying_mwh": underlying, "base_end_use_mwh": np.concatenate([base, np.zeros((n, zone_n, 1), dtype=np.float32)], axis=2),
++        "underlying_mwh": underlying, "base_end_use_mwh": base_end_use,
+         "electrification_increment_mwh": np.concatenate([electrification, np.zeros((n, zone_n, 1), dtype=np.float32)], axis=2),
+diff --git a/synthetic_grid/historical.py b/synthetic_grid/historical.py
+--- a/synthetic_grid/historical.py
++++ b/synthetic_grid/historical.py
+@@ -87,8 +87,12 @@
+                 "pv_to_battery_charge_mwh", "pv_export_mwh", "battery_grid_charge_mwh",
+                 "battery_discharge_mwh", "battery_loss_mwh", "grid_meter_import_mwh", "network_losses_mwh"]
+     regional = interval_df.groupby("interval_start_utc", as_index=False)[additive].sum()
++    regional[additive] = regional[additive].astype(np.float64)
+     regional = regional.merge(embedded[["interval_start_utc", "generation_mwh", "generation_mw"]],
+                               on="interval_start_utc", how="left", validate="one_to_one")
++    regional[["generation_mwh", "generation_mw"]] = regional[
++        ["generation_mwh", "generation_mw"]
++    ].astype(np.float64)
+     aux_fraction = config["network"]["auxiliary_load_fraction"]
+     transmission_loss = config["network"]["transmission_loss_factor"]
+     regional["auxiliary_load_mwh"] = (regional.grid_meter_import_mwh + regional.network_losses_mwh) * aux_fraction
+diff --git a/tests/test_core.py b/tests/test_core.py
+--- a/tests/test_core.py
++++ b/tests/test_core.py
+@@ -109,0 +110,10 @@
++    intervals = first["consumption_zone_segment_half_hourly"]
++    component_residual = (
++        intervals["underlying_consumption_mwh"]
++        - (
++            intervals["base_end_use_mwh"]
++            + intervals["electrification_increment_mwh"]
++            + intervals["ev_charging_mwh"]
++        )
++    )
++    assert component_residual.abs().max() <= 1e-4
