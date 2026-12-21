@@ -1,13 +1,21 @@
 diff --git a/synthetic_grid/demand.py b/synthetic_grid/demand.py
 --- a/synthetic_grid/demand.py
 +++ b/synthetic_grid/demand.py
-@@ -434,0 +435,5 @@
+@@ -432,11 +432,17 @@ generate_mass_market_demand
+     dispatch["grid_to_load_pre_outage_mwh"][:, :, 3] = industrial
+     dispatch["grid_delivered_to_load_mwh"][:, :, 3] = industrial - industrial_unserved
+     dispatch["unserved_energy_mwh"][:, :, 3] = industrial_unserved
+-
++
 +    base_end_use = np.concatenate(
 +        [base, np.zeros((n, zone_n, 1), dtype=np.float32)],
 +        axis=2,
 +    )
 +    base_end_use[:, :, 3] = industrial
-@@ -439,4 +444,4 @@
++
+     return {
+         "zones": zones, "segments": segments,
+         "calendar": calendar_frame(utc, local, holidays),
          "structural_shock_factor": np.concatenate([structural_shock_factor[:, :, :3],
                                                      np.ones((n, zone_n, 1), dtype=np.float32)], axis=2),
 -        "underlying_mwh": underlying, "base_end_use_mwh": np.concatenate([base, np.zeros((n, zone_n, 1), dtype=np.float32)], axis=2),
