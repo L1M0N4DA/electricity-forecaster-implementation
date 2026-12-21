@@ -1,0 +1,23 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Packaging/build outputs
+build/
+dist/
+*.egg-info/
+
+# Generated input data and derived artifacts (never commit row-level data)
+output/
+data/
+artifacts/
+artifacts-ci/
+reports/
+reports-ci/
+*.joblib
+*.parquet
