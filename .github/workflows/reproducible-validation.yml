@@ -39,6 +39,9 @@ jobs:
           path: synthetic-electricity-forecaster
           persist-credentials: false
 
+      - name: Apply accounting reconciliation fix to pinned generator
+        run: git -C synthetic-electricity-forecaster apply ../patches/synthetic-accounting.patch
+
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
