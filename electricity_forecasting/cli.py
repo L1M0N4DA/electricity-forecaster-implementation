@@ -28,6 +28,10 @@ from .short_term import forecast_short_term, load_model, train_short_term, _utc_
 LOGGER = logging.getLogger("electricity_forecasting")
 
 
+def _escape_markdown_table_cell(value: Any) -> str:
+    return str(value).replace("|", "\\|")
+
+
 def _paths(config: dict, output_dir: str | None = None) -> tuple[Path, Path]:
     reports = Path(output_dir or config["outputs"]["root"]).expanduser()
     artifacts = Path(config["outputs"]["artifacts"]).expanduser()
@@ -184,7 +188,8 @@ def command_validate(args: argparse.Namespace, config: dict) -> int:
                                   config["data"].get("target", "operational_demand_sent_out_mw"))
     lines = ["# Dataset validation report", "", f"**Overall:** {result['overall_status']}", "", "| Check | Status | Detail |", "|---|---|---|"]
     for check in result["checks"]:
-        lines.append(f"| {check['name']} | {check['status']} | {str(check['detail']).replace('|', '\\|')} |")
+        detail = _escape_markdown_table_cell(check["detail"])
+        lines.append(f"| {check['name']} | {check['status']} | {detail} |")
     (reports / "validation_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(json.dumps({"overall_status": result["overall_status"], "checks_passed": result["checks_passed"],
                       "checks_failed": result["checks_failed"], "warnings": result["warnings"],
