@@ -69,3 +69,9 @@ def test_loader_skips_tables_with_profile_parse_errors(tmp_path: Path):
                                missing_expected_tables=[], extra_files=[])
     bundle = load_dataset(manifest, load_config(None))
     assert bundle.tables == {}
+
+
+def test_markdown_table_detail_escapes_pipe_characters():
+    from electricity_forecasting.cli import _escape_markdown_table_cell
+
+    assert _escape_markdown_table_cell("left | right") == r"left \| right"
