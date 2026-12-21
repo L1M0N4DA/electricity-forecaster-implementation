@@ -1,16 +1,15 @@
 diff --git a/synthetic_grid/demand.py b/synthetic_grid/demand.py
 --- a/synthetic_grid/demand.py
 +++ b/synthetic_grid/demand.py
-@@ -433,12 +433,18 @@ def generate_mass_market_demand(config: dict, local: pd.DatetimeIndex, utc: pd.D
+@@ -433,12 +433,17 @@ def generate_mass_market_demand(config: dict, local: pd.DatetimeIndex, utc: pd.D
      dispatch["grid_delivered_to_load_mwh"][:, :, 3] = industrial - industrial_unserved
      dispatch["unserved_energy_mwh"][:, :, 3] = industrial_unserved
- 
 +    base_end_use = np.concatenate(
 +        [base, np.zeros((n, zone_n, 1), dtype=np.float32)],
 +        axis=2,
 +    )
 +    base_end_use[:, :, 3] = industrial
-+
+ 
      return {
          "zones": zones, "segments": segments,
          "calendar": calendar_frame(utc, local, holidays),
@@ -40,11 +39,10 @@ diff --git a/synthetic_grid/historical.py b/synthetic_grid/historical.py
 diff --git a/tests/test_core.py b/tests/test_core.py
 --- a/tests/test_core.py
 +++ b/tests/test_core.py
-@@ -107,3 +107,14 @@ def test_seeded_historical_generation_is_reproducible():
+@@ -107,3 +107,13 @@ def test_seeded_historical_generation_is_reproducible():
          "demand_accounting_ledger_half_hourly",
      ]:
          assert_frame_equal(first[table], second[table], check_exact=True)
-+
 +    intervals = first["consumption_zone_segment_half_hourly"]
 +    component_residual = (
 +        intervals["underlying_consumption_mwh"]
