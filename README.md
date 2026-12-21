@@ -32,12 +32,14 @@ python -m venv .venv
 source .venv/bin/activate
 
 python -m pip install --upgrade pip
-python -m pip install -r requirements.lock.txt
-python -m pip install --no-build-isolation -e .
 
-# Install the companion data generator as a separate package.
+# Install the companion data generator first; then apply this repository's
+# pinned forecasting/test dependency set to keep the environment reproducible.
 python -m pip install -r ../synthetic-electricity-forecaster/requirements.txt
 python -m pip install -e ../synthetic-electricity-forecaster
+
+python -m pip install -r requirements.lock.txt
+python -m pip install --no-build-isolation -e .
 ```
 
 ## Generate the synthetic input archive
