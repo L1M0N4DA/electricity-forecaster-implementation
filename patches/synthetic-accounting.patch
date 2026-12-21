@@ -1,29 +1,22 @@
 diff --git a/synthetic_grid/demand.py b/synthetic_grid/demand.py
 --- a/synthetic_grid/demand.py
 +++ b/synthetic_grid/demand.py
-@@ -433,12 +433,17 @@ def generate_mass_market_demand(config: dict, local: pd.DatetimeIndex, utc: pd.D
-     dispatch["grid_delivered_to_load_mwh"][:, :, 3] = industrial - industrial_unserved
-     dispatch["unserved_energy_mwh"][:, :, 3] = industrial_unserved
+@@ -434,0 +435,5 @@
 +    base_end_use = np.concatenate(
 +        [base, np.zeros((n, zone_n, 1), dtype=np.float32)],
 +        axis=2,
 +    )
 +    base_end_use[:, :, 3] = industrial
- 
-     return {
-         "zones": zones, "segments": segments,
-         "calendar": calendar_frame(utc, local, holidays),
+@@ -439,4 +444,4 @@
          "structural_shock_factor": np.concatenate([structural_shock_factor[:, :, :3],
                                                      np.ones((n, zone_n, 1), dtype=np.float32)], axis=2),
 -        "underlying_mwh": underlying, "base_end_use_mwh": np.concatenate([base, np.zeros((n, zone_n, 1), dtype=np.float32)], axis=2),
 +        "underlying_mwh": underlying, "base_end_use_mwh": base_end_use,
          "electrification_increment_mwh": np.concatenate([electrification, np.zeros((n, zone_n, 1), dtype=np.float32)], axis=2),
-         "ev_charging_mwh": ev_by_seg, "pv_generation_mwh": pv_gen,
-         "pv_normalized_output": np.concatenate([pv_norm[:, :, None] * np.ones((1, zone_n, 3)),
 diff --git a/synthetic_grid/historical.py b/synthetic_grid/historical.py
 --- a/synthetic_grid/historical.py
 +++ b/synthetic_grid/historical.py
-@@ -87,8 +87,12 @@ def _make_operational_ledger(config: dict, interval_df: pd.DataFrame,
+@@ -87,8 +87,12 @@
                  "pv_to_battery_charge_mwh", "pv_export_mwh", "battery_grid_charge_mwh",
                  "battery_discharge_mwh", "battery_loss_mwh", "grid_meter_import_mwh", "network_losses_mwh"]
      regional = interval_df.groupby("interval_start_utc", as_index=False)[additive].sum()
@@ -39,10 +32,7 @@ diff --git a/synthetic_grid/historical.py b/synthetic_grid/historical.py
 diff --git a/tests/test_core.py b/tests/test_core.py
 --- a/tests/test_core.py
 +++ b/tests/test_core.py
-@@ -107,3 +107,13 @@ def test_seeded_historical_generation_is_reproducible():
-         "demand_accounting_ledger_half_hourly",
-     ]:
-         assert_frame_equal(first[table], second[table], check_exact=True)
+@@ -109,0 +110,10 @@
 +    intervals = first["consumption_zone_segment_half_hourly"]
 +    component_residual = (
 +        intervals["underlying_consumption_mwh"]
