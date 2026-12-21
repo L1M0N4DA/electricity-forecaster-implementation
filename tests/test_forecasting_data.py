@@ -14,8 +14,12 @@ def test_dataset_reconnaissance_fingerprints_present_and_absent_tables(tmp_path:
     payload = "interval_start_utc,value_mw\n2025-01-01T00:00:00Z,10\n2025-01-01T00:30:00Z,11\n"
     with gzip.open(root / "historical" / "operational_demand_half_hourly.csv.gz", "wt", encoding="utf-8") as f:
         f.write(payload)
+    (root / "data_dictionary.csv").write_text("table,description\n", encoding="utf-8")
+    (root / "unexpected.csv").write_text("value\n1\n", encoding="utf-8")
     manifest = discover_dataset(root, load_config(None))
     assert "operational_demand_half_hourly" in manifest.tables
+    assert "data_dictionary" not in manifest.tables
+    assert manifest.extra_files == ["Unexpected logical table unexpected: unexpected.csv"]
     table = manifest.tables["operational_demand_half_hourly"]
     assert table.row_count == 2
     assert len(table.sha256) == 64

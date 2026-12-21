@@ -169,6 +169,8 @@ def discover_dataset(root: str | Path, config: dict | None = None) -> DatasetMan
     tables: dict[str, TableManifest] = {}
     extra_files: list[str] = []
     for path in candidate_files:
+        if path.parent == root and path.name == "data_dictionary.csv":
+            continue
         name = _logical_name(path)
         if name in tables:
             extra_files.append(f"Duplicate logical table name {name}: {path.relative_to(root)}")
