@@ -112,7 +112,12 @@ def audit_operational_accounting(ledger: pd.DataFrame, operational: pd.DataFrame
     if {"operational_demand_as_generated_mwh", "transmission_loss_factor"}.issubset(left.columns):
         expected_as_generated = (matched.operational_demand_sent_out_mwh_ledger /
                                  (1.0 - matched.transmission_loss_factor))
-        actual_as_generated = matched.operational_demand_as_generated_mwh
+        actual_column = (
+            "operational_demand_as_generated_mwh_ledger"
+            if "operational_demand_as_generated_mwh" in right.columns
+            else "operational_demand_as_generated_mwh"
+        )
+        actual_as_generated = matched[actual_column]
         residual = (actual_as_generated - expected_as_generated).abs()
         maximum = float(residual.max()) if len(residual) else float("nan")
         checks["as_generated_transmission_gross_up"] = {

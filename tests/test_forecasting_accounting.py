@@ -43,6 +43,12 @@ def test_operational_accounting_identity_and_target_boundary():
     })
     audit = audit_operational_accounting(ledger, operational)
     assert audit["passed"]
+    operational_with_as_generated = operational.assign(
+        operational_demand_as_generated_mwh=ledger.operational_demand_as_generated_mwh,
+    )
+    duplicate_column_audit = audit_operational_accounting(ledger, operational_with_as_generated)
+    assert duplicate_column_audit["passed"]
+    assert duplicate_column_audit["checks"]["as_generated_transmission_gross_up"]["passed"]
     assert get_target_definition("operational_demand_sent_out_mw").name == "dataset_sent_out_proxy"
     assert "auxiliary load" in audit["boundary_warning"]
 
