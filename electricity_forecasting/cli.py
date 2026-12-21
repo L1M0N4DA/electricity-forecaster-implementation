@@ -83,7 +83,6 @@ def _feature_importance(estimator, feature_names: list[str]) -> pd.DataFrame:
         values = abs(pd.Series(model.feature_importances_, index=feature_names, dtype=float))
         kind = "random_forest_feature_importance"
     elif hasattr(model, "coef_"):
-        coefficients = pd.Series(model.coef_)
         raw = model.coef_
         import numpy as np
         values_array = np.mean(np.abs(raw), axis=0) if getattr(raw, "ndim", 1) > 1 else np.abs(raw)
